@@ -1,0 +1,147 @@
+[gd_scene load_steps=5 format=3 uid="uid://rlyb4phhvbrh"]
+
+[ext_resource type="Script" uid="uid://ce42w8iix6aap" path="res://scenes/cañon.gd" id="1_t45w4"]
+[ext_resource type="Texture2D" uid="uid://bts8l2tf36bwn" path="res://sprites/Cañon-export.png" id="2_baglu"]
+
+[sub_resource type="Gradient" id="Gradient_baglu"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_t45w4"]
+gradient = SubResource("Gradient_baglu")
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(479.00003, 111)
+scale = Vector2(1389.25, 177.25)
+texture = SubResource("GradientTexture1D_t45w4")
+
+[node name="Bullet" type="Node2D" parent="."]
+position = Vector2(-72, -2)
+
+[node name="Sprite2D" type="Sprite2D" parent="Bullet"]
+texture = ExtResource("2_baglu")
+region_enabled = true
+region_rect = Rect2(40.95068, 42.435883, 60.326786, 57.93286)
+
+[node name="BulletPrediccion" type="Node2D" parent="."]
+position = Vector2(-160, 9)
+
+[node name="Sprite2D" type="Sprite2D" parent="BulletPrediccion"]
+modulate = Color(1, 1, 1, 0.5176471)
+texture = ExtResource("2_baglu")
+region_enabled = true
+region_rect = Rect2(40.95068, 42.435883, 60.326786, 57.93286)
+
+[node name="CañonObj" type="Node2D" parent="."]
+position = Vector2(-68, -103)
+script = ExtResource("1_t45w4")
+gravedad = 9.0
+
+[node name="Cañon" type="Node2D" parent="CañonObj"]
+position = Vector2(-10, 99)
+rotation = -0.009439345
+
+[node name="Sprite2D" type="Sprite2D" parent="CañonObj/Cañon"]
+position = Vector2(20, -23)
+rotation = 0.38538232
+texture = ExtResource("2_baglu")
+region_enabled = true
+region_rect = Rect2(2.7066727, 146.4831, 145.10446, 104.79765)
+
+[node name="PosInicial" type="Node2D" parent="CañonObj/Cañon"]
+position = Vector2(68.22351, -23.357063)
+
+[node name="Base" type="Sprite2D" parent="CañonObj"]
+position = Vector2(1, 118)
+texture = ExtResource("2_baglu")
+region_enabled = true
+region_rect = Rect2(163.41115, 211.29497, 126.17778, 65.54237)
+
+[node name="Trayectoria" type="Line2D" parent="CañonObj"]
+position = Vector2(60, 102)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(384, -234)
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -178.0
+offset_top = -539.0
+offset_right = -4.0
+offset_bottom = -387.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Parametros"
+
+[node name="FuerzaText" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Fuerza"
+
+[node name="FuerzaSlider" type="HSlider" parent="Control/VBoxContainer"]
+layout_mode = 2
+
+[node name="InclinacionText" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Inclinación"
+
+[node name="InclinacionSlider" type="HSlider" parent="Control/VBoxContainer"]
+layout_mode = 2
+max_value = 90.0
+value = 10.0
+
+[node name="Button" type="Button" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Simular"
+
+[node name="BtnPredecir" type="Button" parent="Control/VBoxContainer"]
+layout_mode = 2
+text = "Predecir"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 589.0
+offset_top = -542.0
+offset_right = 945.0
+offset_bottom = 75.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Titulo" type="Label" parent="Control/VBoxContainer2"]
+layout_mode = 2
+text = "Resultados"
+
+[node name="Stats" type="Label" parent="Control/VBoxContainer2"]
+layout_mode = 2
+text = "Fuerza"
+
+[node name="Stats2" type="Label" parent="Control/VBoxContainer2"]
+layout_mode = 2
+text = "Fuerza"
+
+[connection signal="value_changed" from="Control/VBoxContainer/FuerzaSlider" to="CañonObj" method="_on_fuerza_slider_value_changed"]
+[connection signal="value_changed" from="Control/VBoxContainer/InclinacionSlider" to="CañonObj" method="_on_inclinacion_slider_value_changed"]
+[connection signal="pressed" from="Control/VBoxContainer/Button" to="CañonObj" method="_on_button_pressed"]
+[connection signal="pressed" from="Control/VBoxContainer/BtnPredecir" to="CañonObj" method="_on_btn_predecir_pressed"]
