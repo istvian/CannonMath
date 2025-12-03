@@ -61,9 +61,9 @@ func UpdateInfo():
 		"\n" + \
 		"--- EN TIEMPO REAL ---\n" + \
 		"Tiempo: %.2f s\n" % tiempo_display + \
-		"Extremo (Altura Máx): %.1f px\n" % extremo_display + \
-		"Desplazamiento Horizontal: %.1f px\n" % desplazamiento_h_display + \
-		"Altura Caída (Y actual): %.1f px" % altura_caida_actual
+		"Desplazamiento Horizontal: %.1f px\n" % desplazamiento_h_display  + \
+		"Extremo (Altura Máx): %.1f px\n" % extremo_display
+		
 
 func calcular_posicion_proyectil(t: float) -> Vector2:
 	# La aceleración en X es 0. La aceleración en Y es la gravedad POSITIVA (hacia abajo).
@@ -76,7 +76,7 @@ func calcular_posicion_proyectil(t: float) -> Vector2:
 
 func _process(delta: float) -> void:
 	if not esta_simulando: return
-	tiempo += delta * 1 # Aumentar la velocidad de la simulación para que sea más visible
+	tiempo += delta * 10 # Aumentar la velocidad de la simulación para que sea más visible
 	var posicion_calculada = calcular_posicion_proyectil(tiempo)
 	
 	# La posición de la bala debe ser relativa al origen del nodo principal
@@ -142,17 +142,43 @@ func PredecirImpacto():
 		pos_inicial.global_position.x + desplazamiento_x,
 		suelo_y_global
 	)
+	# 1. Calcular la altura relativa (cuánto sube desde la boca del cañón)
+	# Fórmula física: h = (Vy^2) / (2 * g)
+	# Nota: Elevamos v_y al cuadrado, así que el signo negativo se pierde (lo cual está bien aquí).
+	var altura_relativa = (v_y * v_y) / (2 * gravedad)
+	
+	# 2. Calcular la coordenada Y global del punto más alto
+	# Como en Godot "subir" es restar en Y:
+	var y_maxima_global = pos_inicial.global_position.y - altura_relativa
+	
+	# 3. Calcular la coordenada X donde ocurre esa altura máxima (opcional)
+	# El tiempo para llegar a la altura máxima es: t = -Vy / g
+	# (Usamos -v_y para volverlo positivo, ya que v_y inicial es negativa)
+	var t_altura_max = -v_y / gravedad
+	var x_altura_max = pos_inicial.global_position.x + (v_x * t_altura_max)
+	
+	var punto_altura_maxima = Vector2(x_altura_max, y_maxima_global)
+
+	print("El punto más alto será: ", punto_altura_maxima)
 	
 	stats_2.text = \
 		"\n--- PREDICCIÓN ---\n" + \
-		"Altura caída (h): %.2f\n" % h + \
 		"Tiempo estimado: %.2f s\n" % t_vuelo + \
 		"Distancia X est.: %.1f\n" % desplazamiento_x + \
+		"Extremo: %.1f \n" % -punto_altura_maxima.y +\
 		"------------------\n" + \
 		"Velocidad V0: %.0f\n" % v0_prediccion + \
 		"Ángulo: %.1f°" % alpha_grados_prediccion
 	
+func calcular_altura_max():
+	var v0_prediccion = fuerza_slider.value
+	var alpha_grados_prediccion = inclinacion_slider.value
+	var alpha_radianes = deg_to_rad(alpha_grados_prediccion)
+	# ... (después de calcular v_y y antes o después de calcular el impacto) ...
+	var v_x = v0_prediccion * cos(alpha_radianes)
+	var v_y = -v0_prediccion * sin(alpha_radianes) # Negativo porque va hacia arriba
 	
+
 func _on_button_pressed() -> void:
 	if esta_simulando: return
 	
